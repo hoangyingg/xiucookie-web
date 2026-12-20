@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Xíucookie" />
+  <meta name="theme-color" content="#FBF8F3" />
+  <title>Xíucookie</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg-cream: #FBF8F3;
+      --card-white: #FFFFFF;
+      --choco-primary: #3B231E;
+      --choco-secondary: #7D635D;
+      --caramel: #B86B35;
+      --soft-cream: #F4EDE4;
+      --matcha-green: #2E7D4F;
+      --matcha-bg: #E6F4EC;
+      --terracotta-orange: #C84B31;
+      --terracotta-bg: #FCECE8;
+      --border-subtle: #EFE7DC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-cream);
+      color: var(--choco-primary);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      height: 100%;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--bg-cream);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .nav-bar {
+      padding-top: env(safe-area-inset-top);
+      min-height: calc(50px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 14px;
+      padding-right: 14px;
+      background: rgba(251, 248, 243, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .nav-logo {
+      position: absolute;
+      left: 50%;
+      bottom: 9px;
+      transform: translateX(-50%);
+      height: 30px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--choco-primary);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 8px;
+    }
+    .nav-btn-pill {
+      background: var(--choco-primary);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-left: 4px;
+      background: #ccc;
+    }
+    .sync-dot.ok { background: var(--matcha-green); }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 14px 20px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--card-white);
+      color: var(--choco-secondary);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--choco-primary);
+      color: #fff;
+      border-color: var(--choco-primary);
+      box-shadow: 0 3px 8px rgba(59, 35, 30, 0.18);
+    }
+
+    .card {
+      background: var(--card-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px rgba(59, 35, 30, 0.045);
+      position: relative;
+    }
+    .card.ready-border {
+      border: 2px solid var(--matcha-green);
+      box-shadow: 0 4px 12px rgba(46, 125, 79, 0.12);
+    }
+    .top-border-pill {
+      position: absolute;
+      top: -10px;
+      right: 14px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, #3B231E 0%, #9E582C 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 20px rgba(59, 35, 30, 0.22);
+    }
+    .hero-label { font-size: 12px; opacity: 0.85; margin-bottom: 4px; font-weight: 500; }
+    .hero-val { font-size: 24px; font-weight: 800; letter-spacing: -0.4px; }
+
+    .row-1 {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .customer-info {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .customer-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--choco-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .order-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--caramel);
+      white-space: nowrap;
+    }
+    .badges { display: flex; gap: 4px; flex-shrink: 0; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-green { color: var(--matcha-green); background: var(--matcha-bg); }
+    .badge-orange { color: var(--terracotta-orange); background: var(--terracotta-bg); }
+
+    .row-2 {
+      font-size: 12.5px;
+      color: var(--choco-secondary);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+    .inside-note { color: var(--terracotta-orange); font-weight: 700; }
+    .linh-note { color: var(--choco-primary); font-weight: 600; }
+
+    .row-3 { display: flex; gap: 8px; }
+    .btn-card {
+      flex: 1;
+      height: 36px;
+      border: none;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-qr { background: var(--soft-cream); color: var(--choco-primary); }
+    .btn-bake { background: var(--choco-primary); color: #fff; }
+    .btn-bake.baked { background: var(--matcha-bg); color: var(--matcha-green); }
+    .btn-del { flex: 0 0 38px; background: var(--terracotta-bg); color: var(--terracotta-orange); }
+
+    .tab-bar {
+      padding-bottom: env(safe-area-inset-bottom);
+      min-height: calc(60px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      padding-top: 6px;
+      flex-shrink: 0;
+    }
+    .tab-item {
+      flex: 1;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #a69591;
+      cursor: pointer;
+      padding-top: 4px;
+    }
+    .tab-item.active { color: var(--choco-primary); }
+    .tab-item.active svg { stroke: var(--choco-primary); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .metric-label { font-size: 11px; color: var(--choco-secondary); margin-bottom: 4px; font-weight: 500; }
+    .metric-val { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+
+    .actions-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: var(--choco-primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      flex: 1;
+      height: 44px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: var(--card-white);
+      color: var(--choco-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 14, 12, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 30;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90%;
+      background: var(--bg-cream);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .sheet-header {
+      padding: 12px 14px;
+      background: var(--card-white);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sheet-title { font-size: 16px; font-weight: 700; color: var(--choco-primary); }
+    .sheet-body {
+      padding: 14px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 8px;
+      background: #fff;
+      color: var(--choco-primary);
+      -webkit-appearance: none;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--choco-secondary);
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .menu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .menu-row:first-child { border-radius: 12px 12px 0 0; }
+    .menu-row:last-child { border-radius: 0 0 12px 12px; border-bottom: none; }
+    .mini-btn {
+      border: none;
+      background: var(--choco-primary);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:disabled { background: #ccc; }
+    .warn-box {
+      background: var(--terracotta-bg);
+      color: var(--terracotta-orange);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .qr-img {
+      width: 230px;
+      border-radius: 14px;
+      display: block;
+      margin: 8px auto;
+      background: #fff;
+      padding: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    }
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--choco-primary);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      z-index: 60;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="toast" class="toast"></div>
+
+    <div class="nav-bar">
+      <button class="nav-btn" onclick="openSettings()" title="Cài đặt">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span id="syncDot" class="sync-dot" title="Trạng thái đồng bộ"></span>
+      </button>
+
+      <img src="logo.png" alt="Xíucookie" class="nav-logo" />
+
+      <button id="navRightBtn" class="nav-btn nav-btn-pill" onclick="openCreateOrder()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Tạo đơn
+      </button>
+    </div>
+
+    <div id="screen" class="screen"></div>
+
+    <div class="tab-bar">
+      <button id="tab0" class="tab-item active" onclick="switchTab(0)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span>Đơn hàng</span>
+      </button>
+      <button id="tab1" class="tab-item" onclick="switchTab(1)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="8 12 12 16 16 12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+        <span>Thu</span>
+      </button>
+      <button id="tab2" class="tab-item" onclick="switchTab(2)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg>
+        <span>Chi</span>
+      </button>
+    </div>
+
+    <div id="sheetBackdrop" class="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet">
+        <div class="sheet-header">
+          <button class="nav-btn" onclick="closeSheet()">Đóng</button>
+          <span id="sheetTitle" class="sheet-title"></span>
+          <span id="sheetAction"></span>
+        </div>
+        <div id="sheetBody" class="sheet-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const SUPABASE_URL = localStorage.getItem("supabase_url") || "https://vxsyrojyzcvexantecuq.supabase.co";
+    const SUPABASE_KEY = localStorage.getItem("supabase_anon_key") || "sb_publishable_9IkGkwU18jrCWWyJrZ1bPQ_-oBGGdOS";
+
+    const DEFAULT_PRODUCTS = [
+      { id: null, name: "Classic Choco Chip", price: 10000, unit_label: "1C", category: "choco", set_rule: null, sort_order: 1, is_active: true },
+      { id: null, name: "Red Velvet Choco", price: 12000, unit_label: "1C", category: "choco", set_rule: null, sort_order: 2, is_active: true },
+      { id: null, name: "Choco cacao", price: 12000, unit_label: "1C", category: "choco", set_rule: null, sort_order: 3, is_active: true },
+      { id: null, name: "Matcha choco", price: 12000, unit_label: "1C", category: "choco", set_rule: null, sort_order: 4, is_active: true },
+      { id: null, name: "Oreo choco", price: 12000, unit_label: "1C", category: "choco", set_rule: null, sort_order: 5, is_active: true },
+      { id: null, name: "S'more cookies", price: 12000, unit_label: "1C", category: "choco", set_rule: null, sort_order: 6, is_active: true },
+      { id: null, name: "Red Velvet cream cheese", price: 16000, unit_label: "1C", category: "cream_cheese", set_rule: null, sort_order: 10, is_active: true },
+      { id: null, name: "Oreo cream cheese", price: 16000, unit_label: "1C", category: "cream_cheese", set_rule: null, sort_order: 11, is_active: true },
+      { id: null, name: "Matcha strawberry", price: 16000, unit_label: "1C", category: "cream_cheese", set_rule: null, sort_order: 12, is_active: true },
+      { id: null, name: "Matcha cream cheese", price: 16000, unit_label: "1C", category: "cream_cheese", set_rule: null, sort_order: 13, is_active: true },
+      { id: null, name: "Set cookie choco basic", price: 49000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: ["Classic Choco Chip"], chocoSlots: 4, creamCheeseSlots: 0 }, sort_order: 20, is_active: true },
+      { id: null, name: "Set cookie choco 6 vị", price: 59000, unit_label: "Set", category: "set", set_rule: null, sort_order: 21, is_active: true },
+      { id: null, name: "Set cookie cream cheese", price: 59000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 0, creamCheeseSlots: 4 }, sort_order: 22, is_active: true },
+      { id: null, name: "Set mix 1", price: 69000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 2, creamCheeseSlots: 3 }, sort_order: 23, is_active: true },
+      { id: null, name: "Set mix 2", price: 65000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 3, creamCheeseSlots: 2 }, sort_order: 24, is_active: true },
+      { id: null, name: "Set mix 3", price: 79000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 3, creamCheeseSlots: 3 }, sort_order: 25, is_active: true },
+      { id: null, name: "Su mini", price: 2000, unit_label: "1C", category: "su_vo_gion", set_rule: null, sort_order: 30, is_active: true },
+      { id: null, name: "Su thường", price: 55000, unit_label: "6C", category: "su_vo_gion", set_rule: null, sort_order: 31, is_active: true },
+      { id: null, name: "Su bự", price: 15000, unit_label: "1C", category: "su_vo_gion", set_rule: null, sort_order: 32, is_active: true }
+    ];
+
+    const ICONS = {
+      qr: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM17 17h4v4h-4z"/></svg>`,
+      check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+      lock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      cal: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+    };
+
+    const state = {
+      tab: 0,
+      filter: "Tất cả",
+      revRange: "7",
+      revStart: todayKey(-6),
+      revEnd: todayKey(0),
+      expRange: "7",
+      expStart: todayKey(-6),
+      expEnd: todayKey(0),
+      bankId: localStorage.getItem("vietqr_bank_id") || "MB",
+      accountNo: localStorage.getItem("vietqr_account_no") || "0367332163",
+      products: [],
+      orders: [],
+      expenses: [],
+      ingredients: [],
+      unmatchedTxs: [],
+      loading: true,
+      draftOrder: null,
+      setPicker: { product: null, choco: [], cc: [] }
+    };
+
+    function todayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function isoToLocalDateKey(isoStr) {
+      if (!isoStr) return todayKey(0);
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return todayKey(0);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function stripVN(str) {
+      return String(str || "")
+        .replace(/đ/g, "d").replace(/Đ/g, "D")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase().replace(/[^A-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function fmtK(v) { return v % 1000 === 0 ? `${v / 1000}k` : fmtVND(v); }
+    function fmtVND(v) { return Number(v || 0).toLocaleString("vi-VN") + "đ"; }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
+    }
+
+    function genUUID() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+      });
+    }
+
+    // MARK: - Supabase REST
+    async function sbFetch(path, options = {}) {
+      const url = `${SUPABASE_URL}/${path}`;
+      const headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => res.statusText);
+        throw new Error(txt || `HTTP ${res.status}`);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function loadAll(silent = false) {
+      if (!silent) { state.loading = true; render(); }
+      try {
+        const [orders, expenses, products, ingredients, unmatched] = await Promise.all([
+          sbFetch("rest/v1/orders?select=*&is_month_closed=eq.false&order=created_at.desc"),
+          sbFetch("rest/v1/expenses?select=*&is_month_closed=eq.false&order=expense_date.desc"),
+          sbFetch("rest/v1/products?select=*&order=sort_order.asc"),
+          sbFetch("rest/v1/ingredients?select=*&order=name.asc"),
+          sbFetch("rest/v1/unmatched_tx?select=*&is_resolved=eq.false&order=received_at.desc")
+        ]);
+
+        state.orders = orders || [];
+        state.expenses = expenses || [];
+        state.unmatchedTxs = unmatched || [];
+        state.ingredients = (ingredients && ingredients.length)
+          ? ingredients
+          : [{ id: genUUID(), name: "Bơ" }, { id: genUUID(), name: "Bột" }];
+
+        if (products && products.length) {
+          state.products = products;
+        } else {
+          // Auto-seed default menu lên Supabase nếu bảng products đang trống
+          const seeded = DEFAULT_PRODUCTS.map(p => ({ ...p, id: genUUID() }));
+          state.products = seeded;
+          sbFetch("rest/v1/products", {
+            method: "POST",
+            headers: { "Prefer": "resolution=merge-duplicates" },
+            body: JSON.stringify(seeded)
+          }).catch(() => {});
+        }
+        document.getElementById("syncDot").classList.add("ok");
+      } catch (err) {
+        document.getElementById("syncDot").classList.remove("ok");
+        showToast("Lỗi tải dữ liệu: " + err.message);
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    // MARK: - Supabase Realtime WebSocket
+    let ws = null;
+    let hbTimer = null;
+    function connectRealtime() {
+      if (ws) { try { ws.close(); } catch {} }
+      clearInterval(hbTimer);
+
+      const wsUrl = SUPABASE_URL.replace(/^http/, "ws") + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_KEY)}&vsn=1.0.0`;
+      ws = new WebSocket(wsUrl);
+      ws.onopen = () => {
+        document.getElementById("syncDot").classList.add("ok");
+        ws.send(JSON.stringify({
+          topic: "realtime:public",
+          event: "phx_join",
+          payload: {
+            config: {
+              postgres_changes: [
+                { event: "*", schema: "public", table: "orders" },
+                { event: "*", schema: "public", table: "expenses" },
+                { event: "*", schema: "public", table: "products" },
+                { event: "*", schema: "public", table: "ingredients" },
+                { event: "*", schema: "public", table: "unmatched_tx" }
+              ]
+            }
+          },
+          ref: "1"
+        }));
+        let ref = 2;
+        hbTimer = setInterval(() => {
+          if (ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(ref++) }));
+          }
+        }, 25000);
+      };
+
+      ws.onmessage = (evt) => {
+        try {
+          const msg = JSON.parse(evt.data);
+          if (msg.event === "postgres_changes") {
+            const d = msg.payload?.data;
+            if (d?.table === "orders" && d?.type === "UPDATE" && d.record?.is_paid && !d.old_record?.is_paid) {
+              showToast(`Ting ting! Đơn ${d.record.customer_name} đã thanh toán`);
+            }
+            loadAll(true);
+          }
+        } catch {}
+      };
+
+      ws.onclose = () => {
+        document.getElementById("syncDot").classList.remove("ok");
+        clearInterval(hbTimer);
+        setTimeout(connectRealtime, 4000);
+      };
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        loadAll(true);
+        if (!ws || ws.readyState !== 1) connectRealtime();
+      }
+    });
+
+    function switchTab(t) {
+      state.tab = t;
+      document.getElementById("tab0").classList.toggle("active", t === 0);
+      document.getElementById("tab1").classList.toggle("active", t === 1);
+      document.getElementById("tab2").classList.toggle("active", t === 2);
+      document.getElementById("navRightBtn").style.visibility = t === 0 ? "visible" : "hidden";
+      render();
+    }
+
+    function render() {
+      const screen = document.getElementById("screen");
+      if (state.loading && !state.orders.length && !state.expenses.length) {
+        screen.innerHTML = `<div style="text-align:center;padding:40px;color:var(--choco-secondary);font-size:13px;">Đang đồng bộ dữ liệu Supabase...</div>`;
+        return;
+      }
+      if (state.tab === 0) renderOrders(screen);
+      else if (state.tab === 1) renderRevenue(screen);
+      else renderExpenses(screen);
+    }
+
+    // MARK: - Tab 1: Đơn hàng
+    function renderOrders(screen) {
+      const today = todayKey(0);
+      const tomorrow = todayKey(1);
+      const openOrders = state.orders.filter(o => !o.is_closed && !o.is_month_closed);
+      const tomorrowPre = openOrders.filter(o => (o.scheduled_date_key || isoToLocalDateKey(o.created_at)) === tomorrow);
+      const filters = ["Tất cả", "Chưa hoàn thành", "Chưa thu", "Hoàn thành", "Đặt trước"];
+
+      const filtered = openOrders.filter(o => {
+        const dateKey = o.scheduled_date_key || isoToLocalDateKey(o.created_at);
+        const isFuture = dateKey > today;
+        if (state.filter === "Đặt trước") return isFuture;
+        if (isFuture) return false;
+        if (state.filter === "Chưa hoàn thành") return !o.is_baked;
+        if (state.filter === "Chưa thu") return !o.is_paid;
+        if (state.filter === "Hoàn thành") return o.is_baked;
+        return true;
+      });
+
+      let html = "";
+      if (tomorrowPre.length) {
+        html += `<div class="card" onclick="state.filter='Đặt trước';render()" style="cursor:pointer;background:var(--soft-cream);display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:600;color:var(--choco-primary);">Nhắc: Ngày mai có <b>${tomorrowPre.length}</b> đơn đặt trước</span>
+          <span style="font-size:12px;font-weight:700;color:var(--caramel);">Xem</span>
+        </div>`;
+      }
+
+      html += `<div class="filter-bar">${filters.map(f =>
+        `<button class="pill ${state.filter === f ? "active" : ""}" onclick="state.filter='${f}';render()">${f}</button>`
+      ).join("")}</div>`;
+
+      if (!filtered.length) {
+        html += `<div style="text-align:center;padding:42px 16px;color:var(--choco-secondary);font-size:13px;">Chưa có đơn nào trong mục "${state.filter}".</div>`;
+      }
+
+      filtered.forEach(o => {
+        const items = o.items || [];
+        const itemsStr = items.map(i => {
+          const fl = (i.selectedFlavors && i.selectedFlavors.length) ? ` (${i.selectedFlavors.join(", ")})` : "";
+          return (i.quantity > 1 ? `${i.quantity}x ` : "") + i.productName + fl;
+        }).join(", ");
+        const allItemsBaked = items.length > 0 && items.every(i => i.isBaked);
+        const schedTag = o.scheduled_time ? `${o.scheduled_time} ${o.fulfillment_type === "ship" ? "Ship" : "Khách lấy"}` : "";
+        const readyPill = allItemsBaked
+          ? `<span class="top-border-pill" style="background:var(--matcha-green);color:#fff;">Sẵn sàng</span>`
+          : "";
+
+        html += `
+          <div class="card ${allItemsBaked ? "ready-border" : ""}">
+            ${readyPill}
+            <div onclick="openEditOrder('${o.id}')" style="cursor:pointer;">
+              <div class="row-1">
+                <div class="customer-info">
+                  <span class="customer-name">${esc(o.customer_name)}</span>
+                  <span class="order-price">• ${fmtK(o.total_amount)}</span>
+                  ${schedTag ? `<span style="font-size:11.5px;font-weight:700;color:var(--choco-primary);white-space:nowrap;">• ${esc(schedTag)}</span>` : ""}
+                </div>
+                <div class="badges">
+                  <span class="badge ${o.is_baked ? "badge-green" : ""}" style="${o.is_baked ? "" : "background:var(--soft-cream);color:var(--caramel);"}">${o.is_baked ? "Hoàn thành" : "Chưa hoàn thành"}</span>
+                  <span class="badge ${o.is_paid ? "badge-green" : "badge-orange"}">${o.is_paid ? "Đã thu" : "Chưa thu"}</span>
+                </div>
+              </div>
+              <div class="row-2">
+                ${esc(itemsStr)}
+                ${o.needs_inside_filling ? `<span class="inside-note"> (Đổi nhân trong)</span>` : ""}
+                ${(o.discount_amount || 0) > 0 ? `<span class="inside-note"> • Giảm ${fmtK(o.discount_amount)}</span>` : ""}
+                ${o.address ? `<span> • ${esc(o.address)}</span>` : ""}
+                <span class="linh-note"> • Công Linh: ${fmtK(o.linh_fee)}</span>
+              </div>
+            </div>
+            <div class="row-3">
+              <button class="btn-card btn-qr" onclick="openQR('${o.id}')">${ICONS.qr}<span>QR</span></button>
+              <button class="btn-card btn-bake ${o.is_paid ? "baked" : ""}" onclick="togglePaid('${o.id}')">
+                ${ICONS.check}<span>${o.is_paid ? "Đã thu" : "Đã thu (Duyệt)"}</span>
+              </button>
+              <button class="btn-card btn-del" title="Xoá đơn" onclick="deleteOrder('${o.id}')">${ICONS.trash}</button>
+            </div>
+          </div>
+        `;
+      });
+      screen.innerHTML = html;
+    }
+
+    async function togglePaid(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const target = !o.is_paid;
+      o.is_paid = target;
+      o.paid_at = target ? new Date().toISOString() : null;
+      render();
+      try {
+        await sbFetch(`rest/v1/orders?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ is_paid: target, paid_at: o.paid_at })
+        });
+        showToast(target ? "Đã duyệt Đã thu" : "Đã chuyển về Chưa thu");
+      } catch (err) {
+        o.is_paid = !target;
+        render();
+        showToast("Lỗi cập nhật: " + err.message);
+      }
+    }
+
+    async function deleteOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      if (!confirm(`Xoá đơn của ${o.customer_name} (khách huỷ / bom hàng)?`)) return;
+      state.orders = state.orders.filter(x => x.id !== id);
+      render();
+      try {
+        await sbFetch(`rest/v1/orders?id=eq.${id}`, { method: "DELETE" });
+        showToast("Đã xoá đơn");
+      } catch (err) {
+        loadAll(true);
+        showToast("Lỗi xoá: " + err.message);
+      }
+    }
+
+    // MARK: - QR Payment Sheet
+    function openQR(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(state.bankId)}-${encodeURIComponent(state.accountNo)}-compact2.png?amount=${o.total_amount}&addInfo=${encodeURIComponent(o.customer_name_unsigned + " chuyen khoan")}`;
+      openSheet("Thanh toán VietQR", "", `
+        <div style="text-align:center;margin-bottom:8px;">
+          <div style="font-size:17px;font-weight:700;color:var(--choco-primary)">${esc(o.customer_name)}</div>
+          <div style="font-size:20px;font-weight:800;color:var(--terracotta-orange)">${fmtVND(o.total_amount)}</div>
+          <div style="font-size:11px;color:var(--choco-secondary)">${esc(o.customer_name_unsigned)} chuyen khoan</div>
+        </div>
+        <img class="qr-img" src="${qrUrl}" alt="VietQR" />
+        <div class="actions-row" style="margin-top:10px;">
+          <button class="btn-outline" onclick="copyBill('${o.id}')">Copy Bill</button>
+          <button class="btn-outline" onclick="shareQR('${qrUrl}', '${esc(o.customer_name)}')">Share ảnh / link QR</button>
+        </div>
+        ${!o.is_paid
+          ? `<button class="btn-primary" style="width:100%;background:var(--matcha-green)" onclick="togglePaid('${o.id}');closeSheet();">Đã nhận CK (Duyệt tay)</button>`
+          : `<div style="text-align:center"><span class="badge badge-green">Đơn đã thanh toán</span></div>`
+        }
+      `);
+    }
+
+    function copyBill(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const lines = ["XÍUCOOKIE XÁC NHẬN ĐƠN", `Khách: ${o.customer_name}`];
+      if (o.phone) lines.push(`SĐT: ${o.phone}`);
+      if (o.scheduled_time) lines.push(`Giờ hẹn: ${o.scheduled_time} ${o.fulfillment_type === "ship" ? "Ship" : "Khách lấy"}`);
+      lines.push("--- Món đã đặt ---");
+      (o.items || []).forEach(i => {
+        const fl = (i.selectedFlavors && i.selectedFlavors.length) ? ` (${i.selectedFlavors.join(", ")})` : "";
+        lines.push(`• ${i.quantity > 1 ? i.quantity + "x " : ""}${i.productName}${fl}: ${fmtVND(i.unitPrice * i.quantity)}`);
+      });
+      if ((o.discount_amount || 0) > 0) lines.push(`Giảm giá: -${fmtVND(o.discount_amount)}`);
+      lines.push(`Tổng tiền bánh: ${fmtVND(o.total_amount)} (chưa gồm ship)`);
+      lines.push(`Nội dung CK: ${o.customer_name_unsigned} chuyen khoan`);
+      navigator.clipboard?.writeText(lines.join("\n"));
+      showToast("Đã copy tin nhắn chốt đơn");
+    }
+
+    async function shareQR(url, name) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `VietQR - ${name}`, url });
+          return;
+        } catch {}
+      }
+      navigator.clipboard?.writeText(url);
+      showToast("Đã copy link ảnh VietQR");
+    }
+
+    // MARK: - Create / Edit Order
+    function openCreateOrder() {
+      state.draftOrder = {
+        editingId: null,
+        name: "",
+        phone: "",
+        address: "",
+        fulfillmentType: "pickup",
+        scheduledDateKey: todayKey(0),
+        scheduledTime: "14:30",
+        hasTime: false,
+        discountAmount: 0,
+        linhFee: 0,
+        items: []
+      };
+      renderCreateOrderSheet();
+    }
+
+    function openEditOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const inputTime = o.scheduled_time ? o.scheduled_time.replace("h", ":").padStart(5, "0") : "14:30";
+      state.draftOrder = {
+        editingId: o.id,
+        name: o.customer_name,
+        phone: o.phone || "",
+        address: o.address || "",
+        fulfillmentType: o.fulfillment_type || "pickup",
+        scheduledDateKey: o.scheduled_date_key || isoToLocalDateKey(o.created_at),
+        scheduledTime: inputTime,
+        hasTime: !!o.scheduled_time,
+        discountAmount: o.discount_amount || 0,
+        linhFee: o.linh_fee || 0,
+        items: JSON.parse(JSON.stringify(o.items || []))
+      };
+      renderCreateOrderSheet();
+    }
+
+    function renderCreateOrderSheet() {
+      const d = state.draftOrder;
+      const subtotal = d.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+      const total = Math.max(0, subtotal - (d.discountAmount || 0));
+      const ccCount = d.items.filter(i => !i.isSet && i.category === "cream_cheese").reduce((s, i) => s + i.quantity, 0);
+      const needsInside = ccCount === 1;
+
+      const cats = [
+        ["choco", "Cookie Choco"],
+        ["cream_cheese", "Cookie Cream Cheese"],
+        ["set", "Set tự chọn vị"],
+        ["su_vo_gion", "Su vỏ giòn"]
+      ];
+
+      let body = `
+        <input class="field" placeholder="Tên khách (VD: Lan Anh)" value="${esc(d.name)}" oninput="state.draftOrder.name=this.value" />
+        <input class="field" type="tel" placeholder="Số điện thoại (tùy chọn)" value="${esc(d.phone)}" oninput="state.draftOrder.phone=this.value" />
+        <input class="field" placeholder="Địa chỉ giao (VD: Q.1, 12 Nguyễn Trãi...)" value="${esc(d.address)}" oninput="state.draftOrder.address=this.value" />
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:600;color:var(--choco-primary);">Ngày giao / lấy:</span>
+            <input type="date" class="field" style="margin:0;flex:1;" value="${d.scheduledDateKey || todayKey(0)}" onchange="state.draftOrder.scheduledDateKey=this.value" />
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button class="pill ${d.fulfillmentType === "pickup" ? "active" : ""}" style="flex:1;" onclick="state.draftOrder.fulfillmentType='pickup';renderCreateOrderSheet()">Khách tự lấy</button>
+            <button class="pill ${d.fulfillmentType === "ship" ? "active" : ""}" style="flex:1;" onclick="state.draftOrder.fulfillmentType='ship';renderCreateOrderSheet()">Giao Ship</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;">
+            <label style="display:flex;align-items:center;gap:5px;font-weight:600;color:var(--choco-primary);">
+              <input type="checkbox" ${d.hasTime ? "checked" : ""} onchange="state.draftOrder.hasTime=this.checked;renderCreateOrderSheet()" /> Hẹn giờ (24h)
+            </label>
+            ${d.hasTime ? (() => {
+              const [hh, mm] = (d.scheduledTime || "14:30").split(":");
+              const hours = Array.from({length: 24}, (_, i) => String(i).padStart(2, "0"));
+              const mins = ["00","05","10","15","20","25","30","35","40","45","50","55"];
+              return `
+                <select class="field" style="margin:0;width:auto;flex:1;" onchange="state.draftOrder.scheduledTime=this.value+':'+'${mm}'">
+                  ${hours.map(h => `<option value="${h}" ${h===hh?"selected":""}>${h} giờ</option>`).join("")}
+                </select>
+                <select class="field" style="margin:0;width:auto;flex:1;" onchange="state.draftOrder.scheduledTime='${hh}'+':'+this.value">
+                  ${mins.map(m => `<option value="${m}" ${m===mm?"selected":""}>${m} phút</option>`).join("")}
+                </select>
+              `;
+            })() : `<span style="color:var(--choco-secondary);">Chưa đặt giờ hẹn</span>`}
+          </div>
+        </div>
+        ${needsInside ? `<div class="warn-box">Đổi nhân trong (đơn có đúng 1 bánh Cream Cheese mua lẻ)</div>` : ""}
+        ${d.items.length ? `<div class="section-title">Chi tiết các món (${d.items.length}) — Tích nướng xong</div>` + d.items.map((it, idx) => `
+          <div class="menu-row">
+            ${d.editingId ? `<button class="mini-btn" style="margin-right:8px;background:${it.isBaked ? "var(--matcha-green)" : "var(--soft-cream)"};color:${it.isBaked ? "#fff" : "var(--choco-primary)"};" onclick="state.draftOrder.items[${idx}].isBaked=!state.draftOrder.items[${idx}].isBaked;renderCreateOrderSheet()">${it.isBaked ? "✓" : "○"}</button>` : ""}
+            <div style="flex:1;padding-right:8px;">
+              <b style="color:${it.isBaked ? "var(--matcha-green)" : "var(--choco-primary)"}">${it.quantity}x ${esc(it.productName)}</b>
+              ${(it.selectedFlavors && it.selectedFlavors.length) ? `<div style="font-size:11px;color:var(--choco-secondary);margin-top:2px;">Vị: ${esc(it.selectedFlavors.join(", "))}</div>` : ""}
+              <div style="font-size:11px;color:var(--caramel);margin-top:2px;">${fmtVND(it.unitPrice * it.quantity)}</div>
+            </div>
+            ${!it.isSet ? `<button class="mini-btn" style="margin-right:4px;background:var(--soft-cream);color:var(--choco-primary);" onclick="if(state.draftOrder.items[${idx}].quantity>1){state.draftOrder.items[${idx}].quantity--;renderCreateOrderSheet()}">-</button><button class="mini-btn" style="margin-right:6px;background:var(--soft-cream);color:var(--choco-primary);" onclick="state.draftOrder.items[${idx}].quantity++;renderCreateOrderSheet()">+</button>` : ""}
+            <button class="mini-btn" style="background:var(--terracotta-orange)" onclick="state.draftOrder.items.splice(${idx},1);renderCreateOrderSheet()">Xoá</button>
+          </div>
+        `).join("") : ""}
+      `;
+
+      cats.forEach(([key, label]) => {
+        const list = state.products.filter(p => p.is_active !== false && p.category === key);
+        if (!list.length) return;
+        body += `<div class="section-title">${label}</div><div>` + list.map(p => `
+          <div class="menu-row">
+            <div><b>${esc(p.name)}</b><div style="font-size:11px;color:var(--choco-secondary)">${fmtVND(p.price)} / ${esc(p.unit_label || "1C")}</div></div>
+            <button class="mini-btn" onclick="addProductToDraft('${p.id}')">${(p.category === "set" && p.set_rule) || p.category === "su_vo_gion" ? "Chọn vị" : "+"}</button>
+          </div>
+        `).join("") + `</div>`;
+      });
+
+      body += `
+        <div class="section-title">Tổng kết & Giảm giá (Không cộng ship)</div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--choco-secondary);margin-bottom:6px;">
+            <span>Tạm tính tiền bánh</span><span>${fmtVND(subtotal)}</span>
+          </div>
+          <input class="field" type="number" inputmode="numeric" placeholder="Giảm giá cho khách (VNĐ)" value="${d.discountAmount || ""}" oninput="state.draftOrder.discountAmount=Number(this.value||0);document.getElementById('draftFinalTotal').textContent=fmtVND(Math.max(0,${subtotal}-state.draftOrder.discountAmount))" />
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+            <span>Khách phải trả</span><b id="draftFinalTotal">${fmtVND(total)}</b>
+          </div>
+          <input class="field" type="number" inputmode="numeric" placeholder="Công của Linh (VNĐ)" value="${d.linhFee || ""}" oninput="state.draftOrder.linhFee=Number(this.value||0)" />
+        </div>
+      `;
+
+      if (d.editingId) {
+        const ex = state.orders.find(x => x.id === d.editingId);
+        if (ex && ex.is_baked) {
+          body += `<div style="text-align:center;margin-top:8px;"><span class="badge badge-green" style="font-size:12px;padding:6px 12px;">Đơn đã hoàn thành</span></div>`;
+        } else {
+          body += `<button class="btn-primary" style="width:100%;background:var(--matcha-green);margin-top:6px;" onclick="confirmCompleteOrder('${d.editingId}')">Xác nhận hoàn thành đơn</button>`;
+        }
+      }
+
+      const title = d.editingId ? "Chi tiết & Sửa đơn" : "Tạo đơn mới";
+      const btnText = d.editingId ? "Cập nhật đơn" : "Lưu đơn";
+      openSheet(title, `<button class="nav-btn" onclick="saveDraftOrder()">${btnText}</button>`, body);
+    }
+
+    function addProductToDraft(pid) {
+      const p = state.products.find(x => String(x.id) === String(pid));
+      if (!p) return;
+      if (p.category === "set" && p.set_rule) {
+        state.setPicker = { product: p, choco: [], cc: [] };
+        renderSetPicker();
+        return;
+      }
+      if (p.category === "su_vo_gion") {
+        const flavors = ["Vani", "Matcha", "Socola"];
+        openSheet(`Chọn vị ${p.name}`, `<button class="nav-btn" onclick="renderCreateOrderSheet()">Quay lại</button>`, `<div>` + flavors.map(f =>
+          `<div class="menu-row"><span>${f}</span><button class="mini-btn" onclick="addSuKemFlavor('${p.id}','${f}')">+</button></div>`
+        ).join("") + `</div>`);
+        return;
+      }
+      const ex = state.draftOrder.items.find(i => !i.isSet && i.productName === p.name && (!i.selectedFlavors || !i.selectedFlavors.length));
+      if (ex) ex.quantity += 1;
+      else state.draftOrder.items.push({ id: genUUID(), productName: p.name, category: p.category, quantity: 1, unitPrice: p.price, isSet: p.category === "set", selectedFlavors: [], isBaked: false });
+      renderCreateOrderSheet();
+    }
+
+    function addSuKemFlavor(pid, flavor) {
+      const p = state.products.find(x => String(x.id) === String(pid));
+      if (!p) return;
+      const ex = state.draftOrder.items.find(i => !i.isSet && i.productName === p.name && i.selectedFlavors[0] === flavor);
+      if (ex) ex.quantity += 1;
+      else state.draftOrder.items.push({ id: genUUID(), productName: p.name, category: p.category, quantity: 1, unitPrice: p.price, isSet: false, selectedFlavors: [flavor], isBaked: false });
+      renderCreateOrderSheet();
+    }
+
+    function renderSetPicker() {
+      const sp = state.setPicker;
+      const p = sp.product;
+      const rule = p.set_rule || { lockedFlavors: [], chocoSlots: 0, creamCheeseSlots: 0 };
+      const chocoList = state.products.filter(x => x.is_active !== false && x.category === "choco").map(x => x.name);
+      const ccList = state.products.filter(x => x.is_active !== false && x.category === "cream_cheese").map(x => x.name);
+      const done = sp.choco.length === (rule.chocoSlots || 0) && sp.cc.length === (rule.creamCheeseSlots || 0);
+
+      let body = (rule.lockedFlavors && rule.lockedFlavors.length) ? `<div class="warn-box">Vị mặc định: ${esc(rule.lockedFlavors.join(", "))}</div>` : "";
+      if ((rule.chocoSlots || 0) > 0) {
+        body += `<div class="section-title">Chọn vị Choco (${sp.choco.length}/${rule.chocoSlots})</div><div>` +
+          chocoList.map(f => `<div class="menu-row"><span>${esc(f)}</span><button class="mini-btn" ${sp.choco.length >= rule.chocoSlots ? "disabled" : ""} onclick="state.setPicker.choco.push('${esc(f)}');renderSetPicker()">+</button></div>`).join("") + `</div>`;
+      }
+      if ((rule.creamCheeseSlots || 0) > 0) {
+        body += `<div class="section-title">Chọn vị Cream Cheese (${sp.cc.length}/${rule.creamCheeseSlots})</div><div>` +
+          ccList.map(f => `<div class="menu-row"><span>${esc(f)}</span><button class="mini-btn" ${sp.cc.length >= rule.creamCheeseSlots ? "disabled" : ""} onclick="state.setPicker.cc.push('${esc(f)}');renderSetPicker()">+</button></div>`).join("") + `</div>`;
+      }
+
+      openSheet(p.name, `<button class="nav-btn" ${done ? "" : "disabled"} onclick="confirmSet()">Xác nhận</button>`, body);
+    }
+
+    function confirmSet() {
+      const sp = state.setPicker;
+      const p = sp.product;
+      const locked = (p.set_rule && p.set_rule.lockedFlavors) ? p.set_rule.lockedFlavors : [];
+      state.draftOrder.items.push({
+        id: genUUID(),
+        productName: p.name,
+        category: "set",
+        quantity: 1,
+        unitPrice: p.price,
+        isSet: true,
+        isBaked: false,
+        selectedFlavors: [...locked, ...sp.choco, ...sp.cc]
+      });
+      renderCreateOrderSheet();
+    }
+
+    async function confirmCompleteOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      if (!confirm(`Xác nhận hoàn thành đơn của ${o.customer_name}?\n(Khách đã nhận bánh hoặc đã giao cho ship)`)) return;
+      o.is_baked = true;
+      state.filter = "Hoàn thành";
+      closeSheet();
+      render();
+      try {
+        await sbFetch(`rest/v1/orders?id=eq.${id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ is_baked: true })
+        });
+        showToast("Đã chuyển đơn sang Hoàn thành");
+      } catch (err) {
+        o.is_baked = false;
+        render();
+        showToast("Lỗi cập nhật: " + err.message);
+      }
+    }
+
+    async function saveDraftOrder() {
+      const d = state.draftOrder;
+      if (!d.name.trim() || !d.items.length) return showToast("Nhập tên khách và chọn món!");
+      const subtotal = d.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
+      const total = Math.max(0, subtotal - (d.discountAmount || 0));
+      const ccCount = d.items.filter(i => !i.isSet && i.category === "cream_cheese").reduce((s, i) => s + i.quantity, 0);
+      const schedStr = d.hasTime && d.scheduledTime ? d.scheduledTime.replace(":", "h") : null;
+
+      const payload = {
+        customer_name: d.name.trim(),
+        customer_name_unsigned: stripVN(d.name),
+        phone: d.phone.trim() || null,
+        address: d.address.trim() || null,
+        items: d.items,
+        discount_amount: d.discountAmount || 0,
+        total_amount: total,
+        linh_fee: d.linhFee || 0,
+        fulfillment_type: d.fulfillmentType,
+        scheduled_time: schedStr,
+        scheduled_date_key: d.scheduledDateKey || todayKey(0),
+        needs_inside_filling: ccCount === 1
+      };
+
+      try {
+        if (d.editingId) {
+          await sbFetch(`rest/v1/orders?id=eq.${d.editingId}`, {
+            method: "PATCH",
+            body: JSON.stringify(payload)
+          });
+          showToast("Đã cập nhật đơn");
+        } else {
+          await sbFetch("rest/v1/orders", {
+            method: "POST",
+            body: JSON.stringify({
+              id: genUUID(),
+              ...payload,
+              is_baked: false,
+              is_paid: false,
+              is_closed: false,
+              is_month_closed: false
+            })
+          });
+          showToast("Đã lưu đơn mới");
+        }
+        closeSheet();
+        await loadAll(true);
+      } catch (err) {
+        showToast("Lỗi lưu đơn: " + err.message);
+      }
+    }
+
+    // MARK: - Tab 2: Thu (Doanh thu + Biểu đồ đường)
+    function renderRevenue(screen) {
+      const today = todayKey(0);
+      const paid = state.orders.filter(o => o.is_paid && !o.is_month_closed);
+      const todayOrders = paid.filter(o => isoToLocalDateKey(o.paid_at || o.created_at) === today);
+      const todayGross = todayOrders.reduce((s, o) => s + o.total_amount, 0);
+      const todayLinh = todayOrders.reduce((s, o) => s + (o.linh_fee || 0), 0);
+      const todayNet = todayGross - todayLinh;
+
+      const byDay = {};
+      paid.forEach(o => {
+        const d = isoToLocalDateKey(o.paid_at || o.created_at);
+        (byDay[d] = byDay[d] || []).push(o);
+      });
+
+      let startKey = state.revStart;
+      let endKey = state.revEnd;
+      if (state.revRange !== "custom") {
+        const n = Number(state.revRange);
+        startKey = todayKey(-(n - 1));
+        endKey = today;
+      }
+
+      const points = [];
+      let cur = new Date(startKey + "T00:00:00");
+      const endD = new Date(endKey + "T00:00:00");
+      while (cur <= endD && points.length < 45) {
+        const y = cur.getFullYear(), m = String(cur.getMonth() + 1).padStart(2, "0"), day = String(cur.getDate()).padStart(2, "0");
+        const k = `${y}-${m}-${day}`;
+        const list = byDay[k] || [];
+        const g = list.reduce((s, o) => s + o.total_amount, 0);
+        const l = list.reduce((s, o) => s + (o.linh_fee || 0), 0);
+        points.push({ key: k, label: `${day}/${m}`, net: g - l });
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      const rangeTotal = points.reduce((s, p) => s + p.net, 0);
+      const maxVal = Math.max(1, ...points.map(p => p.net));
+      const w = 334, h = 150, padX = 22, padT = 22, padB = 22;
+      const plotW = w - padX * 2, plotH = h - padT - padB;
+      const stepX = points.length > 1 ? plotW / (points.length - 1) : 0;
+      const coords = points.map((p, i) => ({
+        x: points.length === 1 ? w / 2 : padX + i * stepX,
+        y: padT + plotH * (1 - Math.max(0, p.net) / maxVal),
+        ...p
+      }));
+      const polylinePts = coords.map(c => `${c.x},${c.y}`).join(" ");
+      const areaPts = coords.length > 1 ? `${coords[0].x},${padT+plotH} ${polylinePts} ${coords[coords.length-1].x},${padT+plotH}` : "";
+
+      const svgChart = coords.length ? `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:155px;overflow:visible;">
+          <line x1="${padX}" y1="${padT}" x2="${w-padX}" y2="${padT}" stroke="#EFE7DC" stroke-dasharray="4 4"/>
+          <line x1="${padX}" y1="${padT+plotH/2}" x2="${w-padX}" y2="${padT+plotH/2}" stroke="#EFE7DC" stroke-dasharray="4 4"/>
+          <line x1="${padX}" y1="${padT+plotH}" x2="${w-padX}" y2="${padT+plotH}" stroke="#EFE7DC" stroke-dasharray="4 4"/>
+          ${areaPts ? `<polygon points="${areaPts}" fill="rgba(46,125,79,0.14)" />` : ""}
+          ${coords.length > 1 ? `<polyline fill="none" stroke="#2E7D4F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}" />` : ""}
+          ${coords.map((c, idx) => {
+            const showAmt = coords.length <= 10 || c.net > 0 || idx === 0 || idx === coords.length - 1;
+            const showDate = coords.length <= 8 || idx === 0 || idx === coords.length - 1 || idx % Math.max(1, Math.floor(coords.length/4)) === 0;
+            return `
+              <circle cx="${c.x}" cy="${c.y}" r="4" fill="#fff" stroke="#2E7D4F" stroke-width="2.5"/>
+              ${showAmt ? `<text x="${c.x}" y="${Math.max(11, c.y - 8)}" text-anchor="middle" font-size="9" font-weight="700" fill="#3B231E">${fmtK(c.net)}</text>` : ""}
+              ${showDate ? `<text x="${c.x}" y="${h - 4}" text-anchor="middle" font-size="9" fill="#7D635D">${c.label}</text>` : ""}
+            `;
+          }).join("")}
+        </svg>` : "";
+
+      const days = Object.keys(byDay).sort().reverse().filter(d => d >= startKey && d <= endKey);
+
+      let html = `
+        <div class="hero-card">
+          <div class="hero-label">Doanh thu hôm nay (Đã thu - Công Linh)</div>
+          <div class="hero-val">${fmtVND(todayNet)}</div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="metric-label">Tổng thu hôm nay</div><div class="metric-val" style="color:var(--matcha-green)">${fmtVND(todayGross)}</div></div>
+          <div class="card"><div class="metric-label">Công Linh hôm nay</div><div class="metric-val" style="color:var(--choco-primary)">${fmtVND(todayLinh)}</div></div>
+        </div>
+        <div class="actions-row">
+          <button class="btn-outline" onclick="openClosing()">${ICONS.lock}<span>Chốt cuối ngày</span></button>
+          <button class="btn-primary" onclick="openMonthlyClosing()">${ICONS.cal}<span>Chốt cuối tháng</span></button>
+        </div>
+        <div class="card">
+          <div class="filter-bar" style="padding-bottom:6px;">
+            ${[["7","7 ngày"],["14","14 ngày"],["30","30 ngày"],["custom","Tự chọn"]].map(([k, lbl]) =>
+              `<button class="pill ${state.revRange===k?"active":""}" onclick="state.revRange='${k}';render()">${lbl}</button>`
+            ).join("")}
+          </div>
+          ${state.revRange === "custom" ? `
+            <div style="display:flex;gap:6px;margin-top:4px;">
+              <input type="date" class="field" style="margin:0;flex:1;" value="${state.revStart}" onchange="state.revStart=this.value;render()" />
+              <input type="date" class="field" style="margin:0;flex:1;" value="${state.revEnd}" onchange="state.revEnd=this.value;render()" />
+            </div>` : ""}
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span style="font-size:12px;font-weight:700;color:var(--choco-primary)">Biểu đồ doanh thu</span>
+            <span style="font-size:12px;font-weight:700;color:var(--matcha-green)">${fmtVND(rangeTotal)}</span>
+          </div>
+          ${svgChart}
+        </div>
+        <div class="section-title">Danh sách doanh thu từng hôm</div>
+      `;
+
+      if (!days.length) {
+        html += `<div class="card" style="font-size:12px;color:var(--choco-secondary);">Chưa có đơn đã thu nào trong khoảng này.</div>`;
+      }
+
+      days.forEach(day => {
+        const list = byDay[day];
+        const g = list.reduce((s, o) => s + o.total_amount, 0);
+        const l = list.reduce((s, o) => s + (o.linh_fee || 0), 0);
+        html += `<div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px;">
+            <span>${day} (${list.length} đơn)</span>
+            <span style="color:var(--matcha-green)">DT: ${fmtVND(g - l)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--choco-secondary);margin-bottom:6px;">Tổng thu: ${fmtVND(g)} • Công Linh: ${fmtVND(l)}</div>
+          ${list.map(o => `
+            <div style="display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px solid var(--border-subtle);">
+              <span>${esc(o.customer_name)}</span>
+              <span><b style="color:var(--matcha-green)">+${fmtVND(o.total_amount)}</b> (Linh: ${fmtK(o.linh_fee || 0)})</span>
+            </div>
+          `).join("")}
+        </div>`;
+      });
+
+      screen.innerHTML = html;
+    }
+
+    // MARK: - Tab 3: Chi (Nguyên liệu & Sum Tổng theo khoảng thời gian)
+    function renderExpenses(screen) {
+      const today = todayKey(0);
+      const openExp = state.expenses.filter(e => !e.is_month_closed);
+      const todayExp = openExp.filter(e => e.date_key === today).reduce((s, e) => s + e.amount, 0);
+      const monthExp = openExp.reduce((s, e) => s + e.amount, 0);
+
+      let startKey = state.expStart;
+      let endKey = state.expEnd;
+      if (state.expRange !== "custom") {
+        const n = Number(state.expRange);
+        startKey = todayKey(-(n - 1));
+        endKey = today;
+      }
+
+      const inRange = openExp.filter(e => e.date_key >= startKey && e.date_key <= endKey);
+      const rangeSum = inRange.reduce((s, e) => s + e.amount, 0);
+
+      const ingMap = {};
+      inRange.forEach(e => {
+        const k = (e.ingredient_name || e.title || "Khác").trim();
+        if (!ingMap[k]) ingMap[k] = { name: k, total: 0, count: 0 };
+        ingMap[k].total += e.amount;
+        ingMap[k].count += 1;
+      });
+      const ingRank = Object.values(ingMap).sort((a, b) => b.total - a.total);
+
+      const byDay = {};
+      inRange.forEach(e => { (byDay[e.date_key] = byDay[e.date_key] || []).push(e); });
+      const days = Object.keys(byDay).sort().reverse();
+      const rangeLabel = state.expRange === "custom" ? "khoảng chọn" : `${state.expRange} ngày`;
+
+      let html = `
+        <div class="grid-2">
+          <div class="card"><div class="metric-label">Chi phí hôm nay</div><div class="metric-val" style="color:var(--terracotta-orange)">${fmtVND(todayExp)}</div></div>
+          <div class="card"><div class="metric-label">Tổng chi tháng</div><div class="metric-val" style="color:var(--choco-primary)">${fmtVND(monthExp)}</div></div>
+        </div>
+        <div class="actions-row">
+          <button class="btn-outline" onclick="openAddExpense()">${ICONS.plus}<span>Thêm chi</span></button>
+          <button class="btn-primary" onclick="openMonthlyClosing()">${ICONS.cal}<span>Chốt cuối tháng</span></button>
+        </div>
+        <div class="card">
+          <div class="filter-bar" style="padding-bottom:6px;">
+            ${[["7","7 ngày"],["14","14 ngày"],["30","30 ngày"],["custom","Tự chọn"]].map(([k, lbl]) =>
+              `<button class="pill ${state.expRange===k?"active":""}" onclick="state.expRange='${k}';render()">${lbl}</button>`
+            ).join("")}
+          </div>
+          ${state.expRange === "custom" ? `
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <input type="date" class="field" style="margin:0;flex:1;" value="${state.expStart}" onchange="state.expStart=this.value;render()" />
+              <input type="date" class="field" style="margin:0;flex:1;" value="${state.expEnd}" onchange="state.expEnd=this.value;render()" />
+            </div>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px;border-top:1px solid var(--border-subtle);">
+            <span style="font-size:12px;font-weight:600;color:var(--choco-secondary)">Tổng chi (${rangeLabel})</span>
+            <b style="font-size:15px;color:var(--terracotta-orange)">${fmtVND(rangeSum)}</b>
+          </div>
+        </div>
+        <div class="section-title">Tổng chi theo nguyên liệu (${rangeLabel})</div>
+        <div class="card">
+          ${ingRank.length ? ingRank.map((r, idx) => `
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;padding:5px 0;${idx>0?"border-top:1px solid var(--border-subtle);":""}">
+              <span><b>${idx + 1}. ${esc(r.name)}</b> <span style="color:var(--choco-secondary);font-size:11px;">(${r.count} lần)</span></span>
+              <b style="color:${idx===0?"var(--terracotta-orange)":"var(--choco-primary)"}">${fmtVND(r.total)}</b>
+            </div>
+          `).join("") : `<span style="font-size:12px;color:var(--choco-secondary);">Chưa có khoản chi nào trong khoảng này.</span>`}
+        </div>
+        <div class="section-title">Chi phí từng hôm</div>
+      `;
+
+      days.forEach(day => {
+        const list = byDay[day];
+        const sum = list.reduce((s, e) => s + e.amount, 0);
+        html += `<div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
+            <span>${day}</span><span style="color:var(--terracotta-orange)">Tổng: ${fmtVND(sum)}</span>
+          </div>
+          ${list.map(e => `
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:5px 0;border-top:1px solid var(--border-subtle);">
+              <span>${esc(e.title)}</span>
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <b>${fmtVND(e.amount)}</b>
+                <button class="mini-btn" style="background:var(--terracotta-bg);color:var(--terracotta-orange);padding:4px 7px;" onclick="deleteExpense('${e.id}')">${ICONS.trash}</button>
+              </span>
+            </div>
+          `).join("")}
+        </div>`;
+      });
+
+      screen.innerHTML = html;
+    }
+
+    function openAddExpense(preselected = "") {
+      const sel = preselected || (state.ingredients[0] && state.ingredients[0].name) || "";
+      openSheet("Thêm khoản chi theo nguyên liệu", "", `
+        <div class="section-title">Chọn nguyên liệu đã lưu</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          ${state.ingredients.map(ing => `
+            <button class="pill ${ing.name === sel ? "active" : ""}" onclick="openAddExpense('${esc(ing.name)}')">${esc(ing.name)}</button>
+          `).join("")}
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input id="newIngInput" class="field" style="margin:0;flex:1;" placeholder="+ Thêm nguyên liệu mới (VD: Trứng)" />
+          <button class="mini-btn" onclick="addNewIngFromSheet()">Thêm</button>
+        </div>
+        <input id="expDate" class="field" type="date" value="${todayKey(0)}" />
+        <input id="expTitle" class="field" value="${esc(sel)}" placeholder="Tên nguyên liệu / khoản chi" />
+        <input id="expAmt" class="field" type="number" inputmode="numeric" placeholder="Số tiền (VNĐ)" />
+        <button class="btn-primary" style="width:100%" onclick="saveExpense()">Lưu khoản chi</button>
+      `);
+    }
+
+    async function addNewIngFromSheet() {
+      const val = document.getElementById("newIngInput").value.trim();
+      if (!val) return;
+      if (!state.ingredients.some(x => x.name.toLowerCase() === val.toLowerCase())) {
+        const ing = { id: genUUID(), name: val };
+        state.ingredients.push(ing);
+        sbFetch("rest/v1/ingredients", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify(ing)
+        }).catch(() => {});
+      }
+      openAddExpense(val);
+      showToast(`Đã thêm nguyên liệu "${val}"`);
+    }
+
+    async function saveExpense() {
+      const dateKey = document.getElementById("expDate").value || todayKey(0);
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = Number(document.getElementById("expAmt").value || 0);
+      if (!title || amount <= 0) return showToast("Nhập đủ tên & số tiền!");
+
+      if (!state.ingredients.some(x => x.name.toLowerCase() === title.toLowerCase())) {
+        const ing = { id: genUUID(), name: title };
+        state.ingredients.push(ing);
+        sbFetch("rest/v1/ingredients", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify(ing)
+        }).catch(() => {});
+      }
+
+      try {
+        await sbFetch("rest/v1/expenses", {
+          method: "POST",
+          body: JSON.stringify({
+            id: genUUID(),
+            title,
+            ingredient_name: title,
+            amount,
+            expense_date: new Date(dateKey + "T12:00:00").toISOString(),
+            date_key: dateKey,
+            is_closed: false,
+            is_month_closed: false
+          })
+        });
+        closeSheet();
+        showToast("Đã lưu khoản chi");
+        await loadAll(true);
+      } catch (err) {
+        showToast("Lỗi lưu chi phí: " + err.message);
+      }
+    }
+
+    async function deleteExpense(id) {
+      if (!confirm("Xoá khoản chi này?")) return;
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      render();
+      try {
+        await sbFetch(`rest/v1/expenses?id=eq.${id}`, { method: "DELETE" });
+        showToast("Đã xoá khoản chi");
+      } catch (err) {
+        loadAll(true);
+        showToast("Lỗi xoá: " + err.message);
+      }
+    }
+
+    // MARK: - Chốt ngày & Chốt tháng
+    function openClosing() {
+      const unpaidOpen = state.orders.filter(o => !o.is_paid && !o.is_closed && !o.is_month_closed);
+      const paid = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed);
+      const rev = paid.reduce((s, o) => s + o.total_amount, 0);
+      const linh = paid.reduce((s, o) => s + (o.linh_fee || 0), 0);
+      const todayNet = rev - linh;
+
+      const warn = unpaidOpen.length ? `<div class="warn-box">Lưu ý: còn ${unpaidOpen.length} đơn chưa thu tiền:<br>${unpaidOpen.map(o => `• ${esc(o.customer_name)}: ${fmtVND(o.total_amount)}`).join("<br>")}</div>` : "";
+      openSheet("Chốt sổ cuối ngày", "", `
+        ${warn}
+        <div class="card" style="font-size:13px;line-height:1.8;">
+          Số đơn đã thu: <b>${paid.length} đơn</b><br>
+          Tổng thu: <b>${fmtVND(rev)}</b><br>
+          Công Linh: <b>${fmtVND(linh)}</b><br>
+          Doanh thu hôm nay: <b style="color:var(--matcha-green)">${fmtVND(todayNet)}</b>
+        </div>
+        <button class="btn-primary" style="width:100%" ${paid.length ? "" : "disabled"} onclick="confirmCloseDay()">Xác nhận khóa sổ</button>
+      `);
+    }
+
+    async function confirmCloseDay() {
+      const paid = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed);
+      const rev = paid.reduce((s, o) => s + o.total_amount, 0);
+      const linh = paid.reduce((s, o) => s + (o.linh_fee || 0), 0);
+      const todayNet = rev - linh;
+      const orderIds = paid.map(o => o.id);
+
+      try {
+        await sbFetch("rest/v1/rpc/close_day", {
+          method: "POST",
+          body: JSON.stringify({
+            p_total_orders: paid.length,
+            p_total_revenue: rev,
+            p_total_linh_fee: linh,
+            p_total_expense: 0,
+            p_owner_net: todayNet,
+            p_order_ids: orderIds,
+            p_expense_ids: []
+          })
+        });
+        const msg = `CHỐT SỔ XÍUCOOKIE — ${todayKey(0)}\n• Số đơn đã thu: ${paid.length} đơn\n• Tổng thu: ${fmtVND(rev)}\n• Công Linh: ${fmtVND(linh)}\n• Doanh thu hôm nay: ${fmtVND(todayNet)}`;
+        navigator.clipboard?.writeText(msg);
+        closeSheet();
+        showToast("Đã chốt sổ & copy báo cáo");
+        await loadAll(true);
+      } catch (err) {
+        showToast("Lỗi chốt ngày: " + err.message);
+      }
+    }
+
+    function openMonthlyClosing() {
+      const paid = state.orders.filter(o => o.is_paid && !o.is_month_closed);
+      const gross = paid.reduce((s, o) => s + o.total_amount, 0);
+      const linh = paid.reduce((s, o) => s + (o.linh_fee || 0), 0);
+      const rev = gross - linh;
+      const openExp = state.expenses.filter(e => !e.is_month_closed);
+      const exp = openExp.reduce((s, e) => s + e.amount, 0);
+      const monthNet = rev - exp;
+
+      openSheet("Chốt cuối tháng", "", `
+        <div class="card" style="font-size:13px;line-height:1.85;">
+          Tổng đơn đã thu tháng: <b>${paid.length} đơn</b><br>
+          Tổng thu tháng: <b>${fmtVND(gross)}</b><br>
+          Công Linh tháng: <b>${fmtVND(linh)}</b><br>
+          Doanh thu tháng: <b>${fmtVND(rev)}</b><br>
+          Tổng chi phí tháng: <b style="color:var(--terracotta-orange)">-${fmtVND(exp)}</b><br>
+          <hr style="border:none;border-top:1px solid var(--border-subtle);margin:6px 0;" />
+          Thực lãi tháng (Doanh thu - Chi phí): <b style="color:${monthNet >= 0 ? "var(--matcha-green)" : "var(--terracotta-orange)"}">${fmtVND(monthNet)}</b>
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="confirmCloseMonth()">Xác nhận chốt cuối tháng</button>
+      `);
+    }
+
+    async function confirmCloseMonth() {
+      const paid = state.orders.filter(o => o.is_paid && !o.is_month_closed);
+      const gross = paid.reduce((s, o) => s + o.total_amount, 0);
+      const linh = paid.reduce((s, o) => s + (o.linh_fee || 0), 0);
+      const openExp = state.expenses.filter(e => !e.is_month_closed);
+      const exp = openExp.reduce((s, e) => s + e.amount, 0);
+      const monthNet = (gross - linh) - exp;
+      const monthKey = todayKey(0).slice(0, 7);
+
+      try {
+        await sbFetch("rest/v1/rpc/close_month", {
+          method: "POST",
+          body: JSON.stringify({
+            p_month_key: monthKey,
+            p_total_orders: paid.length,
+            p_total_revenue: gross,
+            p_total_linh_fee: linh,
+            p_total_expense: exp,
+            p_month_net: monthNet,
+            p_order_ids: paid.map(o => o.id),
+            p_expense_ids: openExp.map(e => e.id)
+          })
+        });
+        const msg = `CHỐT CUỐI THÁNG XÍUCOOKIE — ${monthKey}\n• Tổng đơn đã thu: ${paid.length} đơn\n• Tổng thu tháng: ${fmtVND(gross)}\n• Công Linh tháng: ${fmtVND(linh)}\n• Tổng chi phí tháng: ${fmtVND(exp)}\n• Thực lãi tháng: ${fmtVND(monthNet)}`;
+        navigator.clipboard?.writeText(msg);
+        closeSheet();
+        showToast("Đã chốt cuối tháng & copy báo cáo");
+        await loadAll(true);
+      } catch (err) {
+        showToast("Lỗi chốt tháng: " + err.message);
+      }
+    }
+
+    // MARK: - Cài đặt, Menu & Giao dịch lạ
+    function openSettings() {
+      const unpaid = state.orders.filter(o => !o.is_paid && !o.is_month_closed);
+      let body = `
+        <div class="section-title">Tài khoản nhận VietQR</div>
+        <div class="card">
+          <input class="field" placeholder="Mã ngân hàng (VD: MB, VCB)" value="${esc(state.bankId)}" onchange="state.bankId=this.value.trim();localStorage.setItem('vietqr_bank_id',state.bankId);showToast('Đã lưu mã NH')" />
+          <input class="field" style="margin-bottom:0;" placeholder="Số tài khoản" value="${esc(state.accountNo)}" onchange="state.accountNo=this.value.trim();localStorage.setItem('vietqr_account_no',state.accountNo);showToast('Đã lưu STK')" />
+        </div>
+
+        <div class="section-title">Giao dịch lạ chưa khớp (${state.unmatchedTxs.length})</div>
+        <div class="card">
+          ${state.unmatchedTxs.length ? state.unmatchedTxs.map(tx => `
+            <div style="padding:6px 0;border-bottom:1px solid var(--border-subtle);font-size:12px;">
+              <b style="color:var(--terracotta-orange)">${fmtVND(tx.amount)}</b> — ${esc(tx.content)}
+              ${unpaid.length ? `<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+                ${unpaid.slice(0, 5).map(o => `<button class="mini-btn" onclick="resolveUnmatched('${tx.id}','${o.id}')">Khớp: ${esc(o.customer_name)} (${fmtK(o.total_amount)})</button>`).join("")}
+              </div>` : ""}
+            </div>
+          `).join("") : `<span style="font-size:12px;color:var(--choco-secondary);">Không có giao dịch lạ nào.</span>`}
+        </div>
+
+        <div class="section-title">Thêm món mới vào Menu</div>
+        <div class="card">
+          <input id="newProdName" class="field" placeholder="Tên bánh / Set mới" />
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <input id="newProdPrice" class="field" type="number" inputmode="numeric" placeholder="Giá (VNĐ)" style="margin:0;flex:1;" />
+            <input id="newProdUnit" class="field" placeholder="Đơn vị (1C, 6C...)" value="1C" style="margin:0;width:100px;" />
+          </div>
+          <select id="newProdCat" class="field">
+            <option value="choco">Cookie Choco</option>
+            <option value="cream_cheese">Cookie Cream Cheese</option>
+            <option value="su_vo_gion">Su vỏ giòn</option>
+          </select>
+          <button class="btn-primary" style="width:100%" onclick="addMenuProduct()">+ Thêm vào Menu</button>
+        </div>
+
+        <div class="section-title">Menu & Giá bánh (Sửa / Xoá trực tiếp)</div>
+        <div>
+          ${state.products.map((p, idx) => `
+            <div class="menu-row">
+              <div style="flex:1;margin-right:6px;">
+                <input class="field" style="margin-bottom:0;padding:6px 8px;" value="${esc(p.name)}" onchange="updateProductField(${idx},'name',this.value)" />
+              </div>
+              <input class="field" type="number" inputmode="numeric" style="width:82px;margin-bottom:0;margin-right:6px;padding:6px 8px;text-align:right;" value="${p.price}" onchange="updateProductField(${idx},'price',Number(this.value||0))" />
+              <button class="mini-btn" style="background:var(--terracotta-bg);color:var(--terracotta-orange);padding:6px 8px;" onclick="deleteMenuProduct(${idx})">${ICONS.trash}</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      openSheet("Cài đặt & Menu", "", body);
+    }
+
+    async function resolveUnmatched(txId, orderId) {
+      try {
+        await sbFetch("rest/v1/rpc/resolve_unmatched_tx", {
+          method: "POST",
+          body: JSON.stringify({ p_tx_id: txId, p_order_id: orderId })
+        });
+        showToast("Đã khớp giao dịch vào đơn");
+        await loadAll(true);
+        openSettings();
+      } catch (err) {
+        showToast("Lỗi khớp giao dịch: " + err.message);
+      }
+    }
+
+    async function updateProductField(idx, field, val) {
+      const p = state.products[idx];
+      if (!p) return;
+      p[field] = val;
+      try {
+        await sbFetch(`rest/v1/products?id=eq.${p.id}`, {
+          method: "PATCH",
+          body: JSON.stringify({ [field]: val })
+        });
+        showToast("Đã cập nhật menu");
+      } catch (err) {
+        showToast("Lỗi cập nhật: " + err.message);
+      }
+    }
+
+    async function addMenuProduct() {
+      const name = document.getElementById("newProdName").value.trim();
+      const price = Number(document.getElementById("newProdPrice").value || 0);
+      const unit_label = document.getElementById("newProdUnit").value.trim() || "1C";
+      const category = document.getElementById("newProdCat").value;
+      if (!name || price <= 0) return showToast("Nhập tên bánh & giá > 0!");
+
+      const prod = { id: genUUID(), name, price, unit_label, category, set_rule: null, sort_order: state.products.length + 1, is_active: true };
+      try {
+        await sbFetch("rest/v1/products", { method: "POST", body: JSON.stringify(prod) });
+        state.products.push(prod);
+        openSettings();
+        showToast("Đã thêm món mới");
+      } catch (err) {
+        showToast("Lỗi thêm món: " + err.message);
+      }
+    }
+
+    async function deleteMenuProduct(idx) {
+      const target = state.products[idx];
+      if (!target || !confirm(`Xoá "${target.name}" khỏi menu?`)) return;
+      try {
+        await sbFetch(`rest/v1/products?id=eq.${target.id}`, { method: "DELETE" });
+        state.products.splice(idx, 1);
+        openSettings();
+        showToast("Đã xoá món");
+      } catch (err) {
+        showToast("Lỗi xoá món: " + err.message);
+      }
+    }
+
+    function openSheet(title, actionHtml, bodyHtml) {
+      document.getElementById("sheetTitle").textContent = title;
+      document.getElementById("sheetAction").innerHTML = actionHtml;
+      document.getElementById("sheetBody").innerHTML = bodyHtml;
+      document.getElementById("sheetBackdrop").classList.add("open");
+    }
+
+    function closeSheet() {
+      document.getElementById("sheetBackdrop").classList.remove("open");
+    }
+
+    loadAll();
+    connectRealtime();
+  </script>
+</body>
+</html>
