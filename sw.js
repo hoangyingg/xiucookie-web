@@ -1,4 +1,4 @@
-const CACHE_NAME = "xiucookie-pwa-v7";
+const CACHE_NAME = "xiucookie-pwa-v8";
 const STATIC_ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./logo.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {

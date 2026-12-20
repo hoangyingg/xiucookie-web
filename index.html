@@ -860,7 +860,7 @@
                 ${o.needs_inside_filling ? `<span class="inside-note"> (Đổi nhân trong)</span>` : ""}
                 ${(o.discount_amount || 0) > 0 ? `<span class="inside-note"> • Giảm ${fmtK(o.discount_amount)}</span>` : ""}
                 ${o.address ? `<span> • ${esc(o.address)}</span>` : ""}
-                <span class="linh-note"> • Công Linh: ${fmtK(o.linh_fee)}</span>
+                ${(o.linh_fee || 0) > 0 ? `<span class="linh-note"> • Công Linh: ${fmtK(o.linh_fee)}</span>` : ""}
               </div>
             </div>
             <div class="row-3">
