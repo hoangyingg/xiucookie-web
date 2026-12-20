@@ -992,7 +992,7 @@
         scheduledTime: "14:30",
         hasTime: false,
         discountAmount: 0,
-        autoLinhFee: true,
+        autoLinhFee: false,
         linhFee: 0,
         items: []
       };
@@ -1014,7 +1014,7 @@
         scheduledTime: inputTime,
         hasTime: !!o.scheduled_time,
         discountAmount: o.discount_amount || 0,
-        autoLinhFee: false,
+        autoLinhFee: (o.linh_fee || 0) > 0,
         linhFee: o.linh_fee || 0,
         items: JSON.parse(JSON.stringify(o.items || []))
       };
@@ -1025,6 +1025,8 @@
       const d = state.draftOrder;
       if (d.autoLinhFee) {
         d.linhFee = computeAutoLinhFee(d.items);
+      } else if (!d.manualLinhEdited) {
+        d.linhFee = 0;
       }
       const subtotal = d.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
       const total = Math.max(0, subtotal - (d.discountAmount || 0));
@@ -1137,11 +1139,14 @@
           <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
             <span>Khách phải trả</span><b id="draftFinalTotal">${fmtVND(total)}</b>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--choco-primary);margin-bottom:6px;cursor:pointer;">
-            <input type="checkbox" ${d.autoLinhFee ? "checked" : ""} onchange="state.draftOrder.autoLinhFee=this.checked;renderCreateOrderSheet()" />
-            <span>Tự tính Công Linh (4k Holiday / 3k Set / 1.5k Cookie / 500đ Su)</span>
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--choco-primary);margin-bottom:6px;cursor:pointer;">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <input type="checkbox" ${d.autoLinhFee ? "checked" : ""} onchange="toggleAutoLinhFee(this.checked)" />
+              <span>Tính Công Linh (4k Holiday / 3k Set / 1.5k Cookie / 500đ Su)</span>
+            </span>
+            <b style="color:${d.linhFee > 0 ? "var(--matcha-green)" : "var(--choco-secondary)"};">${fmtVND(d.linhFee)}</b>
           </label>
-          <input id="draftLinhFeeInput" class="field" type="number" inputmode="numeric" placeholder="Công của Linh (VNĐ)" value="${d.linhFee || ""}" oninput="state.draftOrder.autoLinhFee=false;state.draftOrder.linhFee=Number(this.value||0)" />
+          <input id="draftLinhFeeInput" class="field" type="number" inputmode="numeric" placeholder="Công của Linh (VNĐ)" value="${d.linhFee || ""}" oninput="state.draftOrder.autoLinhFee=false;state.draftOrder.manualLinhEdited=true;state.draftOrder.linhFee=Number(this.value||0)" />
         </div>
       `;
 
@@ -1157,6 +1162,13 @@
       const title = d.editingId ? "Chi tiết & Sửa đơn" : "Tạo đơn mới";
       const btnText = d.editingId ? "Cập nhật đơn" : "Lưu đơn";
       openSheet(title, `<button class="nav-btn" onclick="saveDraftOrder()">${btnText}</button>`, body, true);
+    }
+
+    function toggleAutoLinhFee(checked) {
+      state.draftOrder.autoLinhFee = checked;
+      state.draftOrder.manualLinhEdited = false;
+      state.draftOrder.linhFee = checked ? computeAutoLinhFee(state.draftOrder.items) : 0;
+      renderCreateOrderSheet();
     }
 
     function setDraftItemQty(idx, qty) {
