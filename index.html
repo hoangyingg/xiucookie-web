@@ -503,6 +503,37 @@
       { id: null, name: "Set mix 1", price: 69000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 2, creamCheeseSlots: 3 }, sort_order: 23, is_active: true },
       { id: null, name: "Set mix 2", price: 65000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 3, creamCheeseSlots: 2 }, sort_order: 24, is_active: true },
       { id: null, name: "Set mix 3", price: 79000, unit_label: "Set", category: "set", set_rule: { lockedFlavors: [], chocoSlots: 3, creamCheeseSlots: 3 }, sort_order: 25, is_active: true },
+      {
+        id: null, name: "Box 4 cookie", price: 49000, unit_label: "Box", category: "set", sort_order: 26, is_active: true,
+        set_rule: {
+          lockedFlavors: [], chocoSlots: 3, creamCheeseSlots: 1, tagPrice: 5000,
+          presets: [
+            { label: "3 Choco + 1 Cream", chocoSlots: 3, creamCheeseSlots: 1 },
+            { label: "4 Choco", chocoSlots: 4, creamCheeseSlots: 0 }
+          ]
+        }
+      },
+      {
+        id: null, name: "Box 6 cookie", price: 75000, unit_label: "Box", category: "set", sort_order: 27, is_active: true,
+        set_rule: {
+          lockedFlavors: [], chocoSlots: 4, creamCheeseSlots: 2, tagPrice: 7000,
+          presets: [
+            { label: "4 Choco + 2 Cream", chocoSlots: 4, creamCheeseSlots: 2 },
+            { label: "6 Choco", chocoSlots: 6, creamCheeseSlots: 0 }
+          ]
+        }
+      },
+      {
+        id: null, name: "Box 8 cookie", price: 89000, unit_label: "Box", category: "set", sort_order: 28, is_active: true,
+        set_rule: {
+          lockedFlavors: [], chocoSlots: 6, creamCheeseSlots: 2, tagPrice: 9000,
+          presets: [
+            { label: "6 Choco + 2 Cream", chocoSlots: 6, creamCheeseSlots: 2 },
+            { label: "8 Choco", chocoSlots: 8, creamCheeseSlots: 0 }
+          ]
+        }
+      },
+      { id: null, name: "Bánh lẻ thêm tag giấy", price: 2000, unit_label: "Cái", category: "choco", set_rule: null, sort_order: 29, is_active: true },
       { id: null, name: "Su mini", price: 2000, unit_label: "1C", category: "su_vo_gion", set_rule: null, sort_order: 30, is_active: true },
       { id: null, name: "Su thường", price: 55000, unit_label: "6C", category: "su_vo_gion", set_rule: null, sort_order: 31, is_active: true },
       { id: null, name: "Su bự", price: 15000, unit_label: "1C", category: "su_vo_gion", set_rule: null, sort_order: 32, is_active: true }
@@ -629,6 +660,16 @@
 
         if (products && products.length) {
           state.products = products;
+          const missing = DEFAULT_PRODUCTS.filter(dp => !products.some(p => p.name === dp.name));
+          if (missing.length) {
+            const toInsert = missing.map(p => ({ ...p, id: genUUID() }));
+            state.products = [...products, ...toInsert].sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0));
+            sbFetch("rest/v1/products", {
+              method: "POST",
+              headers: { "Prefer": "resolution=merge-duplicates" },
+              body: JSON.stringify(toInsert)
+            }).catch(() => {});
+          }
         } else {
           // Auto-seed default menu lên Supabase nếu bảng products đang trống
           const seeded = DEFAULT_PRODUCTS.map(p => ({ ...p, id: genUUID() }));
@@ -1116,7 +1157,7 @@
       const p = state.products.find(x => String(x.id) === String(pid));
       if (!p) return;
       if (p.category === "set" && p.set_rule) {
-        state.setPicker = { product: p, choco: [], cc: [] };
+        state.setPicker = { product: p, presetIdx: 0, addTag: false, choco: [], cc: [] };
         renderSetPicker();
         return;
       }
@@ -1146,33 +1187,70 @@
       const sp = state.setPicker;
       const p = sp.product;
       const rule = p.set_rule || { lockedFlavors: [], chocoSlots: 0, creamCheeseSlots: 0 };
-      const chocoList = state.products.filter(x => x.is_active !== false && x.category === "choco").map(x => x.name);
-      const ccList = state.products.filter(x => x.is_active !== false && x.category === "cream_cheese").map(x => x.name);
-      const done = sp.choco.length === (rule.chocoSlots || 0) && sp.cc.length === (rule.creamCheeseSlots || 0);
+      const presets = rule.presets || [];
+      const activePreset = presets[sp.presetIdx || 0];
+      const chocoSlots = activePreset ? activePreset.chocoSlots : (rule.chocoSlots || 0);
+      const ccSlots = activePreset ? activePreset.creamCheeseSlots : (rule.creamCheeseSlots || 0);
+      const tagPrice = rule.tagPrice || 0;
 
-      let body = (rule.lockedFlavors && rule.lockedFlavors.length) ? `<div class="warn-box">Vị mặc định: ${esc(rule.lockedFlavors.join(", "))}</div>` : "";
-      if ((rule.chocoSlots || 0) > 0) {
-        body += `<div class="section-title">Chọn vị Choco (${sp.choco.length}/${rule.chocoSlots})</div><div>` +
-          chocoList.map(f => `<div class="menu-row"><span>${esc(f)}</span><button class="mini-btn" ${sp.choco.length >= rule.chocoSlots ? "disabled" : ""} onclick="state.setPicker.choco.push('${esc(f)}');renderSetPicker()">+</button></div>`).join("") + `</div>`;
+      const chocoList = state.products.filter(x => x.is_active !== false && x.category === "choco" && x.name !== "Bánh lẻ thêm tag giấy").map(x => x.name);
+      const ccList = state.products.filter(x => x.is_active !== false && x.category === "cream_cheese").map(x => x.name);
+      const done = sp.choco.length === chocoSlots && sp.cc.length === ccSlots;
+
+      let body = "";
+      if (presets.length > 1) {
+        body += `<div class="section-title">Chọn kiểu mix</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            ${presets.map((pr, idx) => `
+              <button class="pill ${(sp.presetIdx || 0) === idx ? "active" : ""}" style="flex:1;" onclick="selectBoxPreset(${idx})">${esc(pr.label)}</button>
+            `).join("")}
+          </div>`;
       }
-      if ((rule.creamCheeseSlots || 0) > 0) {
-        body += `<div class="section-title">Chọn vị Cream Cheese (${sp.cc.length}/${rule.creamCheeseSlots})</div><div>` +
-          ccList.map(f => `<div class="menu-row"><span>${esc(f)}</span><button class="mini-btn" ${sp.cc.length >= rule.creamCheeseSlots ? "disabled" : ""} onclick="state.setPicker.cc.push('${esc(f)}');renderSetPicker()">+</button></div>`).join("") + `</div>`;
+
+      if (tagPrice > 0) {
+        body += `<div class="card" style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:8px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--choco-primary);cursor:pointer;width:100%;">
+            <input type="checkbox" ${sp.addTag ? "checked" : ""} onchange="state.setPicker.addTag=this.checked;renderSetPicker()" />
+            <span>Thêm tag bánh (+${fmtK(tagPrice)})</span>
+          </label>
+          <b style="color:var(--caramel);font-size:13px;white-space:nowrap;">${fmtVND(p.price + (sp.addTag ? tagPrice : 0))}</b>
+        </div>`;
+      }
+
+      body += (rule.lockedFlavors && rule.lockedFlavors.length) ? `<div class="warn-box">Vị mặc định: ${esc(rule.lockedFlavors.join(", "))}</div>` : "";
+      if (chocoSlots > 0) {
+        body += `<div class="section-title">Chọn vị Choco (${sp.choco.length}/${chocoSlots})</div><div>` +
+          chocoList.map(f => `<div class="menu-row"><span>${esc(f)}</span><button class="mini-btn" ${sp.choco.length >= chocoSlots ? "disabled" : ""} onclick="state.setPicker.choco.push('${esc(f)}');renderSetPicker()">+</button></div>`).join("") + `</div>`;
+      }
+      if (ccSlots > 0) {
+        body += `<div class="section-title">Chọn vị Cream Cheese (${sp.cc.length}/${ccSlots})</div><div>` +
+          ccList.map(f => `<div class="menu-row"><span>${esc(f)}</span><button class="mini-btn" ${sp.cc.length >= ccSlots ? "disabled" : ""} onclick="state.setPicker.cc.push('${esc(f)}');renderSetPicker()">+</button></div>`).join("") + `</div>`;
       }
 
       openSheet(p.name, `<button class="nav-btn" ${done ? "" : "disabled"} onclick="confirmSet()">Xác nhận</button>`, body);
     }
 
+    function selectBoxPreset(idx) {
+      const sp = state.setPicker;
+      sp.presetIdx = idx;
+      const pr = sp.product.set_rule.presets[idx];
+      if (sp.choco.length > pr.chocoSlots) sp.choco = sp.choco.slice(0, pr.chocoSlots);
+      if (sp.cc.length > pr.creamCheeseSlots) sp.cc = sp.cc.slice(0, pr.creamCheeseSlots);
+      renderSetPicker();
+    }
+
     function confirmSet() {
       const sp = state.setPicker;
       const p = sp.product;
-      const locked = (p.set_rule && p.set_rule.lockedFlavors) ? p.set_rule.lockedFlavors : [];
+      const rule = p.set_rule || {};
+      const locked = rule.lockedFlavors ? rule.lockedFlavors : [];
+      const extra = sp.addTag ? (rule.tagPrice || 0) : 0;
       state.draftOrder.items.push({
         id: genUUID(),
-        productName: p.name,
+        productName: extra > 0 ? `${p.name} + Tag` : p.name,
         category: "set",
         quantity: 1,
-        unitPrice: p.price,
+        unitPrice: p.price + extra,
         isSet: true,
         isBaked: false,
         selectedFlavors: [...locked, ...sp.choco, ...sp.cc]
