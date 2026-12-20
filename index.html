@@ -1000,7 +1000,11 @@
               ${(it.selectedFlavors && it.selectedFlavors.length) ? `<div style="font-size:11px;color:var(--choco-secondary);margin-top:2px;">Vị: ${esc(it.selectedFlavors.join(", "))}</div>` : ""}
               <div style="font-size:11px;color:var(--caramel);margin-top:2px;">${fmtVND(it.unitPrice * it.quantity)}</div>
             </div>
-            ${!it.isSet ? `<button class="mini-btn" style="margin-right:4px;background:var(--soft-cream);color:var(--choco-primary);" onclick="if(state.draftOrder.items[${idx}].quantity>1){state.draftOrder.items[${idx}].quantity--;renderCreateOrderSheet()}">-</button><button class="mini-btn" style="margin-right:6px;background:var(--soft-cream);color:var(--choco-primary);" onclick="state.draftOrder.items[${idx}].quantity++;renderCreateOrderSheet()">+</button>` : ""}
+            <div style="display:inline-flex;align-items:center;gap:4px;margin-right:6px;">
+              <button class="mini-btn" style="background:var(--soft-cream);color:var(--choco-primary);padding:5px 9px;" onclick="changeDraftItemQty(${idx}, -1)">-</button>
+              <span style="min-width:18px;text-align:center;font-weight:700;font-size:13px;">${it.quantity}</span>
+              <button class="mini-btn" style="background:var(--soft-cream);color:var(--choco-primary);padding:5px 9px;" onclick="changeDraftItemQty(${idx}, 1)">+</button>
+            </div>
             <button class="mini-btn" style="background:var(--terracotta-orange)" onclick="state.draftOrder.items.splice(${idx},1);renderCreateOrderSheet()">Xoá</button>
           </div>
         `).join("") : ""}
@@ -1009,12 +1013,44 @@
       cats.forEach(([key, label]) => {
         const list = state.products.filter(p => p.is_active !== false && p.category === key);
         if (!list.length) return;
-        body += `<div class="section-title">${label}</div><div>` + list.map(p => `
+        body += `<div class="section-title">${label}</div><div>` + list.map(p => {
+          const isSetWithRule = p.category === "set" && p.set_rule;
+          const isSuKem = p.category === "su_vo_gion";
+          const matchedItems = d.items.filter(i => i.productName === p.name);
+          const totalQty = matchedItems.reduce((s, i) => s + i.quantity, 0);
+
+          let rightControls = "";
+          if (!isSetWithRule && !isSuKem) {
+            if (totalQty > 0) {
+              rightControls = `
+                <div style="display:inline-flex;align-items:center;gap:5px;">
+                  <button class="mini-btn" style="background:var(--soft-cream);color:var(--choco-primary);padding:5px 10px;" onclick="adjustSimpleProductQty('${p.id}', -1)">-</button>
+                  <span style="min-width:18px;text-align:center;font-weight:700;font-size:13px;">${totalQty}</span>
+                  <button class="mini-btn" style="padding:5px 10px;" onclick="adjustSimpleProductQty('${p.id}', 1)">+</button>
+                </div>`;
+            } else {
+              rightControls = `<button class="mini-btn" onclick="addProductToDraft('${p.id}')">+</button>`;
+            }
+          } else {
+            if (totalQty > 0) {
+              rightControls = `
+                <div style="display:inline-flex;align-items:center;gap:5px;">
+                  <button class="mini-btn" style="background:var(--soft-cream);color:var(--choco-primary);padding:5px 9px;" onclick="adjustLastMatchedQty('${esc(p.name)}', -1)">-</button>
+                  <span style="min-width:18px;text-align:center;font-weight:700;font-size:13px;">${totalQty}</span>
+                  <button class="mini-btn" style="background:var(--soft-cream);color:var(--choco-primary);padding:5px 9px;" onclick="adjustLastMatchedQty('${esc(p.name)}', 1)">+</button>
+                  <button class="mini-btn" onclick="addProductToDraft('${p.id}')">+ Vị</button>
+                </div>`;
+            } else {
+              rightControls = `<button class="mini-btn" onclick="addProductToDraft('${p.id}')">Chọn vị</button>`;
+            }
+          }
+
+          return `
           <div class="menu-row">
             <div><b>${esc(p.name)}</b><div style="font-size:11px;color:var(--choco-secondary)">${fmtVND(p.price)} / ${esc(p.unit_label || "1C")}</div></div>
-            <button class="mini-btn" onclick="addProductToDraft('${p.id}')">${(p.category === "set" && p.set_rule) || p.category === "su_vo_gion" ? "Chọn vị" : "+"}</button>
-          </div>
-        `).join("") + `</div>`;
+            ${rightControls}
+          </div>`;
+        }).join("") + `</div>`;
       });
 
       body += `
@@ -1043,6 +1079,37 @@
       const title = d.editingId ? "Chi tiết & Sửa đơn" : "Tạo đơn mới";
       const btnText = d.editingId ? "Cập nhật đơn" : "Lưu đơn";
       openSheet(title, `<button class="nav-btn" onclick="saveDraftOrder()">${btnText}</button>`, body);
+    }
+
+    function changeDraftItemQty(idx, delta) {
+      const it = state.draftOrder.items[idx];
+      if (!it) return;
+      const next = it.quantity + delta;
+      if (next <= 0) state.draftOrder.items.splice(idx, 1);
+      else it.quantity = next;
+      renderCreateOrderSheet();
+    }
+
+    function adjustSimpleProductQty(pid, delta) {
+      const p = state.products.find(x => String(x.id) === String(pid));
+      if (!p) return;
+      const idx = state.draftOrder.items.findIndex(i => i.productName === p.name && (!i.selectedFlavors || !i.selectedFlavors.length));
+      if (idx === -1 && delta > 0) {
+        addProductToDraft(pid);
+        return;
+      }
+      if (idx !== -1) changeDraftItemQty(idx, delta);
+    }
+
+    function adjustLastMatchedQty(productName, delta) {
+      let idx = -1;
+      for (let i = state.draftOrder.items.length - 1; i >= 0; i--) {
+        if (state.draftOrder.items[i].productName === productName) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx !== -1) changeDraftItemQty(idx, delta);
     }
 
     function addProductToDraft(pid) {
