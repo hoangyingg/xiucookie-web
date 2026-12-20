@@ -949,6 +949,22 @@
     }
 
     // MARK: - Create / Edit Order
+    function computeAutoLinhFee(items) {
+      return (items || []).reduce((total, it) => {
+        const nameLower = String(it.productName || "").toLowerCase();
+        if (nameLower.includes("tag giấy")) return total;
+        if (it.category === "set" || it.isSet) {
+          const perSet = nameLower.startsWith("box ") ? 4000 : 3000;
+          return total + perSet * it.quantity;
+        }
+        if (it.category === "su_vo_gion") {
+          const pieces = nameLower.includes("su thường") ? 6 : 1;
+          return total + 500 * pieces * it.quantity;
+        }
+        return total + 1500 * it.quantity;
+      }, 0);
+    }
+
     function openCreateOrder() {
       state.draftOrder = {
         editingId: null,
@@ -960,6 +976,7 @@
         scheduledTime: "14:30",
         hasTime: false,
         discountAmount: 0,
+        autoLinhFee: true,
         linhFee: 0,
         items: []
       };
@@ -980,6 +997,7 @@
         scheduledTime: inputTime,
         hasTime: !!o.scheduled_time,
         discountAmount: o.discount_amount || 0,
+        autoLinhFee: false,
         linhFee: o.linh_fee || 0,
         items: JSON.parse(JSON.stringify(o.items || []))
       };
@@ -988,6 +1006,9 @@
 
     function renderCreateOrderSheet() {
       const d = state.draftOrder;
+      if (d.autoLinhFee) {
+        d.linhFee = computeAutoLinhFee(d.items);
+      }
       const subtotal = d.items.reduce((s, i) => s + i.unitPrice * i.quantity, 0);
       const total = Math.max(0, subtotal - (d.discountAmount || 0));
       const ccCount = d.items.filter(i => !i.isSet && i.category === "cream_cheese").reduce((s, i) => s + i.quantity, 0);
@@ -1101,10 +1122,14 @@
             <span>Tạm tính tiền bánh</span><span>${fmtVND(subtotal)}</span>
           </div>
           <input class="field" type="number" inputmode="numeric" placeholder="Giảm giá cho khách (VNĐ)" value="${d.discountAmount || ""}" oninput="state.draftOrder.discountAmount=Number(this.value||0);document.getElementById('draftFinalTotal').textContent=fmtVND(Math.max(0,${subtotal}-state.draftOrder.discountAmount))" />
-          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
             <span>Khách phải trả</span><b id="draftFinalTotal">${fmtVND(total)}</b>
           </div>
-          <input class="field" type="number" inputmode="numeric" placeholder="Công của Linh (VNĐ)" value="${d.linhFee || ""}" oninput="state.draftOrder.linhFee=Number(this.value||0)" />
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--choco-primary);margin-bottom:6px;cursor:pointer;">
+            <input type="checkbox" ${d.autoLinhFee ? "checked" : ""} onchange="state.draftOrder.autoLinhFee=this.checked;renderCreateOrderSheet()" />
+            <span>Tự tính Công Linh (4k Holiday / 3k Set / 1.5k Cookie / 500đ Su)</span>
+          </label>
+          <input id="draftLinhFeeInput" class="field" type="number" inputmode="numeric" placeholder="Công của Linh (VNĐ)" value="${d.linhFee || ""}" oninput="state.draftOrder.autoLinhFee=false;state.draftOrder.linhFee=Number(this.value||0)" />
         </div>
       `;
 
