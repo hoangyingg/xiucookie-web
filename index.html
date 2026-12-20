@@ -735,7 +735,13 @@
     function renderOrders(screen) {
       const today = todayKey(0);
       const tomorrow = todayKey(1);
-      const openOrders = state.orders.filter(o => !o.is_closed && !o.is_month_closed);
+      const openOrders = state.orders.filter(o => {
+        if (o.is_month_closed) return false;
+        const dk = o.scheduled_date_key || isoToLocalDateKey(o.created_at);
+        // Đơn đặt trước tương lai hoặc đơn chưa hoàn thành của hôm nay trở đi luôn giữ hiển thị kể cả đã chốt ngày
+        if (dk > today) return true;
+        return !o.is_closed;
+      });
       const tomorrowPre = openOrders.filter(o => (o.scheduled_date_key || isoToLocalDateKey(o.created_at)) === tomorrow);
       const filters = ["Tất cả", "Chưa hoàn thành", "Chưa thu", "Hoàn thành", "Đặt trước"];
 
@@ -1489,17 +1495,22 @@
 
     // MARK: - Chốt ngày & Chốt tháng
     function openClosing() {
-      const unpaidOpen = state.orders.filter(o => !o.is_paid && !o.is_closed && !o.is_month_closed);
-      const paid = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed);
+      const today = todayKey(0);
+      const isDueOrder = (o) => (o.scheduled_date_key || isoToLocalDateKey(o.created_at)) <= today;
+      const unpaidOpen = state.orders.filter(o => !o.is_paid && !o.is_closed && !o.is_month_closed && isDueOrder(o));
+      const paid = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed && isDueOrder(o));
+      const prePaidCount = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed && !isDueOrder(o)).length;
       const rev = paid.reduce((s, o) => s + o.total_amount, 0);
       const linh = paid.reduce((s, o) => s + (o.linh_fee || 0), 0);
       const todayNet = rev - linh;
 
       const warn = unpaidOpen.length ? `<div class="warn-box">Lưu ý: còn ${unpaidOpen.length} đơn chưa thu tiền:<br>${unpaidOpen.map(o => `• ${esc(o.customer_name)}: ${fmtVND(o.total_amount)}`).join("<br>")}</div>` : "";
+      const preNote = prePaidCount ? `<div style="font-size:12px;color:var(--choco-secondary);margin-bottom:8px;">(${prePaidCount} đơn đặt trước đã thu tiền sẽ được giữ lại ở mục Đặt trước cho ngày mai)</div>` : "";
       openSheet("Chốt sổ cuối ngày", "", `
         ${warn}
+        ${preNote}
         <div class="card" style="font-size:13px;line-height:1.8;">
-          Số đơn đã thu: <b>${paid.length} đơn</b><br>
+          Số đơn đã thu hôm nay: <b>${paid.length} đơn</b><br>
           Tổng thu: <b>${fmtVND(rev)}</b><br>
           Công Linh: <b>${fmtVND(linh)}</b><br>
           Doanh thu hôm nay: <b style="color:var(--matcha-green)">${fmtVND(todayNet)}</b>
@@ -1509,7 +1520,9 @@
     }
 
     async function confirmCloseDay() {
-      const paid = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed);
+      const today = todayKey(0);
+      const isDueOrder = (o) => (o.scheduled_date_key || isoToLocalDateKey(o.created_at)) <= today;
+      const paid = state.orders.filter(o => o.is_paid && !o.is_closed && !o.is_month_closed && isDueOrder(o));
       const rev = paid.reduce((s, o) => s + o.total_amount, 0);
       const linh = paid.reduce((s, o) => s + (o.linh_fee || 0), 0);
       const todayNet = rev - linh;
