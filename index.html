@@ -579,6 +579,7 @@
       expenses: [],
       ingredients: [],
       unmatchedTxs: [],
+      dailyClosings: [],
       loading: true,
       draftOrder: null,
       setPicker: { product: null, choco: [], cc: [] }
@@ -658,17 +659,19 @@
     async function loadAll(silent = false) {
       if (!silent) { state.loading = true; render(); }
       try {
-        const [orders, expenses, products, ingredients, unmatched] = await Promise.all([
+        const [orders, expenses, products, ingredients, unmatched, dailyClosings] = await Promise.all([
           sbFetch("rest/v1/orders?select=*&is_month_closed=eq.false&order=created_at.desc"),
           sbFetch("rest/v1/expenses?select=*&is_month_closed=eq.false&order=expense_date.desc"),
           sbFetch("rest/v1/products?select=*&order=sort_order.asc"),
           sbFetch("rest/v1/ingredients?select=*&order=name.asc"),
-          sbFetch("rest/v1/unmatched_tx?select=*&is_resolved=eq.false&order=received_at.desc")
+          sbFetch("rest/v1/unmatched_tx?select=*&is_resolved=eq.false&order=received_at.desc"),
+          sbFetch("rest/v1/daily_closings?select=*&order=date.desc&limit=90")
         ]);
 
         state.orders = orders || [];
         state.expenses = expenses || [];
         state.unmatchedTxs = unmatched || [];
+        state.dailyClosings = dailyClosings || [];
         state.ingredients = (ingredients && ingredients.length)
           ? ingredients
           : [{ id: genUUID(), name: "Bơ" }, { id: genUUID(), name: "Bột" }];
@@ -1468,10 +1471,11 @@
           <div class="card"><div class="metric-label">Tổng thu hôm nay</div><div class="metric-val" style="color:var(--matcha-green)">${fmtVND(todayGross)}</div></div>
           <div class="card"><div class="metric-label">Công Linh hôm nay</div><div class="metric-val" style="color:var(--choco-primary)">${fmtVND(todayLinh)}</div></div>
         </div>
-        <div class="actions-row">
+        <div class="actions-row" style="margin-bottom:8px;">
           <button class="btn-outline" onclick="openClosing()">${ICONS.lock}<span>Chốt cuối ngày</span></button>
           <button class="btn-primary" onclick="openMonthlyClosing()">${ICONS.cal}<span>Chốt cuối tháng</span></button>
         </div>
+        <button class="btn-outline" style="width:100%;margin-bottom:12px;" onclick="openClosingHistory()">📋 Check chốt ngày (${state.dailyClosings.length})</button>
         <div class="card">
           <div class="filter-bar" style="padding-bottom:6px;">
             ${[["7","7 ngày"],["14","14 ngày"],["30","30 ngày"],["custom","Tự chọn"]].map(([k, lbl]) =>
@@ -1754,6 +1758,62 @@
       } catch (err) {
         showToast("Lỗi chốt ngày: " + err.message);
       }
+    }
+
+    function openClosingHistory(selectedDateKey) {
+      const mapped = state.dailyClosings.map(dc => ({
+        ...dc,
+        dateKey: isoToLocalDateKey(dc.date)
+      }));
+      const defaultDate = selectedDateKey || (mapped[0] && mapped[0].dateKey) || todayKey(0);
+      const matches = mapped.filter(dc => dc.dateKey === defaultDate);
+      const recentDates = [...new Set(mapped.map(dc => dc.dateKey))].slice(0, 5);
+
+      let cardHtml = "";
+      if (matches.length) {
+        const totalOrders = matches.reduce((s, d) => s + (d.total_orders || 0), 0);
+        const totalRev = matches.reduce((s, d) => s + (d.total_revenue || 0), 0);
+        const totalLinh = matches.reduce((s, d) => s + (d.total_linh_fee || 0), 0);
+        const totalNet = matches.reduce((s, d) => s + (d.owner_net || 0), 0);
+        cardHtml = `
+          <div class="card" style="font-size:13px;line-height:1.85;">
+            Số đơn đã thu: <b>${totalOrders} đơn</b><br>
+            Tổng thu: <b>${fmtVND(totalRev)}</b><br>
+            Công Linh: <b>${fmtVND(totalLinh)}</b><br>
+            Doanh thu ngày ${defaultDate}: <b style="color:var(--matcha-green)">${fmtVND(totalNet)}</b>
+          </div>
+          <button class="btn-primary" style="width:100%" onclick="copyClosingByDate('${defaultDate}')">Copy báo cáo chốt ngày</button>
+        `;
+      } else {
+        cardHtml = `<div class="card" style="font-size:13px;color:var(--choco-secondary);text-align:center;padding:18px;">Không có dữ liệu chốt ngày ${defaultDate}.</div>`;
+      }
+
+      const quickPills = recentDates.length
+        ? `<div class="filter-bar" style="padding-bottom:8px;">
+            ${recentDates.map(dk => `<button class="pill ${dk === defaultDate ? "active" : ""}" onclick="openClosingHistory('${dk}')">${dk}</button>`).join("")}
+          </div>`
+        : "";
+
+      openSheet("Check chốt ngày", "", `
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:600;color:var(--choco-primary)">Chọn ngày:</span>
+          <input type="date" class="field" style="margin:0;flex:1;" value="${defaultDate}" onchange="openClosingHistory(this.value)" />
+        </div>
+        ${quickPills}
+        ${cardHtml}
+      `);
+    }
+
+    function copyClosingByDate(dateKey) {
+      const matches = state.dailyClosings.filter(dc => isoToLocalDateKey(dc.date) === dateKey);
+      if (!matches.length) return;
+      const totalOrders = matches.reduce((s, d) => s + (d.total_orders || 0), 0);
+      const totalRev = matches.reduce((s, d) => s + (d.total_revenue || 0), 0);
+      const totalLinh = matches.reduce((s, d) => s + (d.total_linh_fee || 0), 0);
+      const totalNet = matches.reduce((s, d) => s + (d.owner_net || 0), 0);
+      const msg = `CHỐT SỔ XÍUCOOKIE — ${dateKey}\n• Số đơn đã thu: ${totalOrders} đơn\n• Tổng thu: ${fmtVND(totalRev)}\n• Công Linh: ${fmtVND(totalLinh)}\n• Doanh thu: ${fmtVND(totalNet)}`;
+      navigator.clipboard?.writeText(msg);
+      showToast("Đã copy báo cáo chốt ngày");
     }
 
     function openMonthlyClosing() {
